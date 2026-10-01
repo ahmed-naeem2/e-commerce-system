@@ -1,5 +1,7 @@
 using e_commerce_system.Context;
 using e_commerce_system.IServices;
+using e_commerce_system.Models;
+using e_commerce_system.Models.DTO;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,13 +14,15 @@ namespace e_commerce_system.Controllers.Web
         private readonly MainAppDbContet _mainAppDbContext;
         private readonly IUserService   _userService;
         private readonly IOrderService _orderService;
+        private readonly ICartService _cartService;
         
 
-                public OrderController(MainAppDbContet mainAppDbContext, IUserService userService, IOrderService orderService)
+                public OrderController(MainAppDbContet mainAppDbContext, IUserService userService, IOrderService orderService, ICartService cartService)
         {
             _mainAppDbContext = mainAppDbContext;
             _userService = userService;
             _orderService = orderService;
+            _cartService = cartService;
         }
         [Authorize]
 
@@ -47,5 +51,35 @@ namespace e_commerce_system.Controllers.Web
             return Ok(SuccessResponse(orderoutputDTO));
 
         }
+   
+  [Authorize]
+   [HttpGet("ReviewOrder")]
+
+   public async Task<IActionResult> ReviewOrder()
+        {
+            var userId=_userService.GetCurrentUserId();
+
+            var cart=await _cartService.GetCurrentCart(userId);
+
+            if(cart==null || !cart.Items.Any())
+            return BadRequest(ErrorResponse("Your cart is empty. Please add items to your cart before reviewing your order.",StatusCodes.Status400BadRequest.ToString()));
+                
+                var order=Order.FromCart(cart);
+
+                foreach(var item in cart.Items)
+            {
+                order.Items.Add(OrderItem.FromCartItem(item,item.Quantity*item.UnitPrice));
+            }
+
+            return Ok(SuccessResponse(OrderOutputDTO.FromOrder(order)));
+
+
+            
+
+
+
+        }
+   
+   
     }
 }

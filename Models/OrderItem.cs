@@ -29,10 +29,11 @@ public OrderItem()
 		public OrderItem(CartItem cartItem,decimal lineTotal)
 		{
 			ProductId = cartItem.ProductId;
+			product = cartItem.product;
 			Quantity = cartItem.Quantity;
 			UnitPrice = cartItem.UnitPrice;
 			LineTotal = lineTotal;
-			Quantity = cartItem.Quantity;
+		
 		
 		}
 
