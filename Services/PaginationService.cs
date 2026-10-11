@@ -61,5 +61,64 @@ namespace e_commerce_system.Services
 			};
 
 		}
-	}
+	
+	//KeySet Pagination for Orders
+	public async Task<PageOrderResposnse<OrderOutputDTO>> GetMyOrders(int pageSize,Guid UserId,OrderCursor cursor, CancellationToken token = default)
+		{
+
+			int pageSizeClamped = Math.Clamp(pageSize, 1, 50);
+			var query =_mainAppDbContet.Orders.AsNoTracking()
+				.Where(o => o.UserId == UserId);
+
+				if(cursor is not null)
+			{
+				query =query.Where(o=>o.CreatedAt< cursor.LastOrderDate || (o.CreatedAt == cursor.LastOrderDate && o.ID< cursor.LastOrderId));
+			}
+
+			var row= await query.ApplayKeysetPagination(pageSizeClamped).Select(o=>new{
+				output=OrderOutputDTO.FromOrder(o),
+				o.CreatedAt,
+				o.ID
+			}
+			).ToListAsync(token);
+			
+			if(row.Count==0)
+			{
+				return new PageOrderResposnse<OrderOutputDTO>
+				{
+					Data=new List<OrderOutputDTO>(),
+					HasMore=false,
+					Cursor=null
+				};
+			}
+
+			var hasMore=row.Count > pageSizeClamped;
+			if(hasMore)
+			{
+				row.RemoveAt(row.Count-1);
+			}
+			OrderCursor? nextCursor = null;
+				var lastorder=row.LastOrDefault();
+
+				if(hasMore && row.Count>0)
+				{
+					 nextCursor = new OrderCursor
+					{
+						LastOrderId=lastorder.ID,
+						LastOrderDate=lastorder.CreatedAt
+					};
+				}
+				var Items = row.Select(r => r.output).ToList();
+				return new PageOrderResposnse<OrderOutputDTO>
+				{Data=Items,
+				HasMore=hasMore,
+					Cursor= nextCursor
+					
+				};
+				}
+
+		}
+
+   
+
 }

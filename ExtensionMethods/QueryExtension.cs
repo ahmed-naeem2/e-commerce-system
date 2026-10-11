@@ -19,6 +19,14 @@ namespace e_commerce_system.ExtensionMethods
 
 		}
 
+		public static IQueryable<Order>ApplayKeysetPagination(this IQueryable<Order> query,int pageSize)
+		{
+			return query
+				.OrderByDescending(o => o.CreatedAt)
+				.ThenByDescending(o => o.ID)
+				.Take(pageSize+1);
+		}
+
 		public static IQueryable<T> ApplaySort <T>(this IQueryable<T> query,string? SortBy)where T : class
 		{
 			if(string .IsNullOrEmpty(SortBy))

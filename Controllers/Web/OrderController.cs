@@ -2,6 +2,8 @@ using e_commerce_system.Context;
 using e_commerce_system.IServices;
 using e_commerce_system.Models;
 using e_commerce_system.Models.DTO;
+using e_commerce_system.Models.Response;
+using e_commerce_system.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,14 +17,16 @@ namespace e_commerce_system.Controllers.Web
         private readonly IUserService   _userService;
         private readonly IOrderService _orderService;
         private readonly ICartService _cartService;
+        private readonly PaginationService _paginationService;
         
 
-                public OrderController(MainAppDbContet mainAppDbContext, IUserService userService, IOrderService orderService, ICartService cartService)
+                public OrderController(MainAppDbContet mainAppDbContext, IUserService userService, IOrderService orderService, ICartService cartService, PaginationService paginationService)
         {
             _mainAppDbContext = mainAppDbContext;
             _userService = userService;
             _orderService = orderService;
             _cartService = cartService;
+            _paginationService = paginationService;
         }
         [Authorize]
 
@@ -79,7 +83,25 @@ namespace e_commerce_system.Controllers.Web
 
 
         }
-   
+   [Authorize]
+
+    [HttpGet("MyOrders")]
+          public async Task<IActionResult> GetMyOrders([FromQuery] int pageSize = 10, [FromQuery] OrderCursor? cursor = null)
+          {
+                var userId = _userService.GetCurrentUserId();
+                if (userId == null)
+                {
+                 return Unauthorized(ErrorResponse("You must be logged in to view your orders.", StatusCodes.Status401Unauthorized.ToString()));
+                }
+    
+                if(cursor != null && (cursor.LastOrderId == Guid.Empty || cursor.LastOrderDate == default))
+                {
+                    return BadRequest(ErrorResponse("Invalid cursor provided.", StatusCodes.Status400BadRequest.ToString()));
+                }
+                var result = await _paginationService.GetMyOrders(pageSize, userId.Value, cursor);
+    
+                return Ok(SuccessResponse(result));
+          }
    
     }
 }
