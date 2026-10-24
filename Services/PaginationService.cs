@@ -117,6 +117,32 @@ namespace e_commerce_system.Services
 				};
 				}
 
+public async Task<PageResponse<OrderOutputDTO>> GetAllOrders(OrderQueryFilter filter, CancellationToken token = default)
+		{
+			var pageNumber=Math.Max(1,filter.PageNumber);
+			var pageSize = Math.Clamp(filter.PageSize, 1, 50);
+
+			var query = _mainAppDbContet.Orders.AsNoTracking().AsQueryable();
+
+			query = query.ApplaySearch(filter.Search);
+
+			query = query.ApplaySort(string.IsNullOrEmpty(filter.SortBy) ? "CreatedAt" : filter.SortBy);
+
+			var totalRecord = await query.CountAsync(token);
+
+			var orders = await query
+				.ApplayPagination(pageNumber, pageSize)
+				.Select(o => OrderOutputDTO.FromOrder(o))
+				.ToListAsync(token);
+
+			return new PageResponse<OrderOutputDTO>
+			{
+				Data = orders,
+				PageNumber = pageNumber,
+				PageSize = pageSize,
+				TotalRecords = totalRecord,
+				TotalPages = (int)Math.Ceiling(totalRecord / (double)pageSize)
+			};
 		}
 
    

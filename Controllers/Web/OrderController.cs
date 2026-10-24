@@ -3,6 +3,7 @@ using e_commerce_system.IServices;
 using e_commerce_system.Models;
 using e_commerce_system.Models.DTO;
 using e_commerce_system.Models.Response;
+using e_commerce_system.QueryFilter;
 using e_commerce_system.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -83,6 +84,20 @@ namespace e_commerce_system.Controllers.Web
 
 
         }
+[HttpGet("GetAllOrders")]
+public async Task<IActionResult> GetAllOrders([FromQuery] OrderQueryFilter filter)
+        {
+            var result= await _paginationService.GetAllOrders(filter);
+            
+            if(result.Data==null || !result.Data.Any())
+            return Ok(" there are no orders yet");
+
+
+            return Ok(SuccessResponse(result));
+            
+        }
+
+
    [Authorize]
 
     [HttpGet("MyOrders")]

@@ -67,7 +67,14 @@ namespace e_commerce_system.ExtensionMethods
 
 
 		}
+public static IQueryable<Order> ApplaySearch(this IQueryable<Order> query, string Search)
+		{
+			if (string.IsNullOrEmpty(Search))
+				return query;
 
+			return query.Where(o =>o.OrderNumber.Contains(Search));
+				
+		}
 		public static IQueryable<Product>ApplayFilterByCategorie(this IQueryable<Product>query,Guid Categorid)
 		{
 
