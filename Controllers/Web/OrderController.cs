@@ -1,4 +1,5 @@
 using e_commerce_system.Context;
+using e_commerce_system.Enum;
 using e_commerce_system.IServices;
 using e_commerce_system.Models;
 using e_commerce_system.Models.DTO;
@@ -92,7 +93,7 @@ public async Task<IActionResult>GetOrderById(Guid orderId)
             
                 return BadRequest(ErrorResponse("Order ID cannot be empty.", StatusCodes.Status400BadRequest.ToString()));
             
-            var Order=await _orderService.GetOrderByIdAsync(orderId);
+            var Order=await _orderService.GetOrderByIdAWithItemsAsync(orderId);
             if(Order==null)
             {
                 return NotFound(ErrorResponse($"Order with ID {orderId} not found.", StatusCodes.Status404NotFound.ToString()));
@@ -101,6 +102,29 @@ public async Task<IActionResult>GetOrderById(Guid orderId)
             return Ok(SuccessResponse(OrderOutputDTO.FromOrder(Order)));
         }
 
+[HttpPatch("CancelOrder/{orderId}")]
+public async Task<IActionResult> CancelOrder(Guid orderId)
+        {
+            if(orderId==Guid.Empty)
+            
+                return BadRequest(ErrorResponse("Order ID cannot be empty.", StatusCodes.Status400BadRequest.ToString()));
+            
+            var order=await _orderService.GetOrderByIdAsync(orderId);
+
+            if(order==null)
+            {
+                return NotFound(ErrorResponse($"Order with ID {orderId} not found.", StatusCodes.Status404NotFound.ToString()));
+            }
+            order.Status=OrderStatus.Cancelled;
+            _mainAppDbContext.Orders.Update(order);
+
+            await _orderService.SaveChangesAsync();
+
+            return Ok(SuccessResponse($"Order with ID {orderId} has been cancelled successfully."));
+            
+
+
+        }
 
 [HttpGet("GetAllOrders")]
 public async Task<IActionResult> GetAllOrders([FromQuery] OrderQueryFilter filter)

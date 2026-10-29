@@ -74,7 +74,12 @@ namespace e_commerce_system.Services
             return name;
         }
 
-        public async Task<Order?> GetOrderByIdAsync(Guid orderId)
+        public async Task<Order?> GetOrderByIdAsync(Guid orderId)=>await _mainAppDbContext.Orders.FirstOrDefaultAsync(o => o.ID == orderId);
+        
+            
+        
+
+        public async Task<Order?> GetOrderByIdAWithItemsAsync(Guid orderId)
         {
             return await _mainAppDbContext.Orders.Include(o => o.Items)
             .ThenInclude(oi => oi.product)
