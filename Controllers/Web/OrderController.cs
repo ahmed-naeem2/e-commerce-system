@@ -84,6 +84,24 @@ namespace e_commerce_system.Controllers.Web
 
 
         }
+[HttpGet("GetOrderById/{orderId}")]
+
+public async Task<IActionResult>GetOrderById(Guid orderId)
+        {
+            if(orderId==Guid.Empty)
+            
+                return BadRequest(ErrorResponse("Order ID cannot be empty.", StatusCodes.Status400BadRequest.ToString()));
+            
+            var Order=await _orderService.GetOrderByIdAsync(orderId);
+            if(Order==null)
+            {
+                return NotFound(ErrorResponse($"Order with ID {orderId} not found.", StatusCodes.Status404NotFound.ToString()));
+            }
+
+            return Ok(SuccessResponse(OrderOutputDTO.FromOrder(Order)));
+        }
+
+
 [HttpGet("GetAllOrders")]
 public async Task<IActionResult> GetAllOrders([FromQuery] OrderQueryFilter filter)
         {

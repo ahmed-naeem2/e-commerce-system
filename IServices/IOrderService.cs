@@ -7,6 +7,7 @@ namespace e_commerce_system.IServices
         Task<OrderOutputDTO?> CheckoutAsync(Guid userId);
        
         string GenerateOrderNumber(string orderNumber);
+        Task<Order?> GetOrderByIdAsync(Guid orderId);
         void AddOrder(Order order);
         	Task SaveChangesAsync();
 

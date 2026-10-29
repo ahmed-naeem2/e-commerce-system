@@ -3,6 +3,7 @@ using e_commerce_system.Enum;
 using e_commerce_system.IServices;
 using e_commerce_system.Models;
 using e_commerce_system.Models.DTO;
+using Microsoft.EntityFrameworkCore;
 
 namespace e_commerce_system.Services
 {
@@ -53,6 +54,8 @@ namespace e_commerce_system.Services
           
         }
 
+        
+
         public string GenerateOrderNumber(string orderNumber)
 
         {
@@ -71,11 +74,12 @@ namespace e_commerce_system.Services
             return name;
         }
 
-                    
-            
-
-
-        
+        public async Task<Order?> GetOrderByIdAsync(Guid orderId)
+        {
+            return await _mainAppDbContext.Orders.Include(o => o.Items)
+            .ThenInclude(oi => oi.product)
+                .FirstOrDefaultAsync(o => o.ID == orderId);
+        }
 
         public async Task SaveChangesAsync()
         {
