@@ -109,7 +109,13 @@ docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=<YourStrongPassword>" \
 
 ### Configuration
 
-Set the connection string and JWT settings in `appsettings.json` (or, better, with [user secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) so they stay out of source control):
+`appsettings.json` is not committed because it holds secrets. Create it from the template, then fill in your connection string and JWT key:
+
+```bash
+cp appsettings.example.json appsettings.json
+```
+
+You can also keep secrets in [user secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) instead. The settings look like this:
 
 ```json
 {
