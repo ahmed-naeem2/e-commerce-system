@@ -69,6 +69,7 @@ options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"))
             services.AddScoped<ICartService, CartService>(); 
             services.AddScoped<ICartSessionService, CartSessionService>();
             services.AddScoped<IOrderService, OrderService>();
+            services.AddScoped<AdminService>();
 
 
 services.AddIdentity<User, Role>(options =>
