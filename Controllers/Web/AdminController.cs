@@ -20,7 +20,8 @@ namespace e_commerce_system.Controllers.Web
             _adminService = adminService;
         }
 
-public async Task<IActionResult> Dashboard([FromQuery] DashboardPeriod period=DashboardPeriod.Last7Days)
+        [HttpGet]
+        public async Task<IActionResult> Dashboard([FromQuery] DashboardPeriod period=DashboardPeriod.Last7Days)
         {
 
             if (!System.Enum.IsDefined(typeof(DashboardPeriod), period))
